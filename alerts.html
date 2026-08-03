@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Water System — Alerts Center</title>
+
+<!-- ตั้งค่าธีม Light/Dark ก่อนโหลด CSS เพื่อป้องกันจอกระพริบ -->
+<script>
+(function(){try{var t=localStorage.getItem('wpm_theme');document.documentElement.setAttribute('data-theme', t==='light'?'light':'dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
+</script>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="credit-modal.css">
+<link rel="stylesheet" href="alerts.css">
+</head>
+<body>
+
+<!-- ========================= HEADER ========================= -->
+<header class="app-header">
+  <div class="container-fluid px-4">
+    <div class="d-flex align-items-center justify-content-between py-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="brand-logo">
+          <img src="logo.png" alt="Smart Water System Logo" class="app-logo-img">
+        </div>
+        <div>
+          <h1 class="brand-title mb-0">Smart Water System</h1>
+          <span class="brand-subtitle">Alerts Center — ความเสียหายและความผิดปกติ</span>
+        </div>
+      </div>
+
+        <!-- Desktop Navigation Links (>= 1200px) -->
+        <div class="d-none d-xl-flex align-items-center gap-2 gap-md-3">
+          <a href="welcome.html" class="util-btn" title="Welcome">
+            <i class="bi bi-house-door-fill"></i>
+            <span data-i18n="nav_welcome">Welcome</span>
+          </a>
+          <a href="index.html" class="util-btn" title="Dashboard">
+            <i class="bi bi-speedometer2"></i>
+            <span data-i18n="nav_dashboard">Dashboard</span>
+          </a>
+          <a href="control.html" class="util-btn" title="Water Valve Control">
+            <i class="bi bi-sliders2"></i>
+            <span data-i18n="nav_control">Control</span>
+          </a>
+          <a href="alerts.html" class="util-btn active" title="Alerts Center">
+            <i class="bi bi-bell-fill"></i>
+            <span data-i18n="nav_alerts">Alerts</span>
+          </a>
+          <button type="button" class="util-btn util-btn-credit" id="btnCredit" title="ทีมผู้จัดทำ">
+            <i class="bi bi-people-fill"></i>
+            <span data-i18n="nav_credit">Credit</span>
+          </button>
+
+          <div class="d-flex align-items-center gap-3 ms-2">
+            <div class="clock-widget text-end d-none d-md-block">
+              <div id="liveClock" class="live-clock">--:--:--</div>
+              <div id="liveDate" class="live-date">-- --- ----</div>
+            </div>
+            <div class="connection-pill" id="connectionPill">
+              <span class="status-dot online" id="statusDot"></span>
+              <span id="connectionText">System Online</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile & Tablet Hamburger Button (< 1200px including iPad Pro) -->
+        <button type="button" class="mobile-nav-toggle d-xl-none" id="btnMobileNavToggle" aria-label="เปิดเมนู" title="เมนู">
+          <i class="bi bi-list fs-2"></i>
+        </button>
+    </div>
+  </div>
+</header>
+
+<main class="container-fluid px-4 py-4">
+
+  <!-- ========================= SYNC / EMPTY STATE ========================= -->
+  <div class="sync-hint mb-3 d-none" id="syncEmptyState">
+    <i class="bi bi-info-circle"></i>
+    <span>ยังไม่พบข้อมูลจากระบบ — เปิดหน้า <a href="index.html">Dashboard</a> ไว้อีกแท็บเพื่อเริ่มรับข้อมูล Real-Time
+    หรือกดปุ่มด้านล่างเพื่อทดลองจำลองข้อมูล</span>
+    <button class="btn btn-industrial btn-update btn-sm ms-auto" id="btnRunDemo">
+      <i class="bi bi-play-fill"></i> ทดลองจำลองข้อมูล
+    </button>
+  </div>
+
+  <!-- ========================= ALARM BANNER ========================= -->
+  <div id="alarmBanner" class="alarm-banner d-none">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <span id="alarmBannerText">Alarm Detected</span>
+  </div>
+
+  <!-- ========================= SUMMARY CARDS ========================= -->
+  <section class="mb-4">
+    <div class="row g-3">
+      <div class="col-6 col-lg-3">
+        <div class="summary-card">
+          <div class="summary-icon summary-icon-status" id="summaryStatusIcon">
+            <i class="bi bi-hdd-network"></i>
+          </div>
+          <div>
+            <div class="summary-label" data-i18n="alerts_system_status">System Status</div>
+            <div class="summary-value" id="summaryStatusValue">--</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="summary-card">
+          <div class="summary-icon summary-icon-alarm">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+          </div>
+          <div>
+            <div class="summary-label" data-i18n="alerts_active_count">Active Alarms</div>
+            <div class="summary-value" id="summaryActiveCount">0</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="summary-card">
+          <div class="summary-icon summary-icon-total">
+            <i class="bi bi-journal-text"></i>
+          </div>
+          <div>
+            <div class="summary-label" data-i18n="alerts_total_count">Total Logged (24h view)</div>
+            <div class="summary-value" id="summaryTotalCount">0</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="summary-card">
+          <div class="summary-icon summary-icon-update">
+            <i class="bi bi-arrow-repeat"></i>
+          </div>
+          <div>
+            <div class="summary-label" data-i18n="alerts_last_received">Last Data Received</div>
+            <div class="summary-value" id="summaryLastUpdate">--:--:--</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= ACTIVE ALARM CARDS ========================= -->
+  <section class="mb-4">
+    <h2 class="section-title"><i class="bi bi-exclamation-octagon-fill"></i> <span data-i18n="alerts_active_title">สถานะความผิดปกติปัจจุบัน</span></h2>
+    <div class="row g-3" id="activeAlarmCards">
+      <!-- generated by alerts.js -->
+    </div>
+  </section>
+
+  <div class="row g-3">
+    <!-- ========================= ALARM LOG (filterable) ========================= -->
+    <div class="col-12 col-xl-8">
+      <div class="control-panel h-100">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+          <div class="control-panel-header mb-0">
+            <i class="bi bi-journal-text"></i> <span data-i18n="alerts_log_title">Alarm &amp; Anomaly Log</span>
+          </div>
+          <select class="form-select form-control-industrial alarm-filter" id="alarmFilter" style="width:auto;">
+            <option value="all" data-i18n="filter_all">ทุก Sensor</option>
+            <option value="Pressure" data-i18n="sensor_pressure">ความดัน</option>
+            <option value="Flow Rate" data-i18n="sensor_flow">การไหลของน้ำ</option>
+            <option value="TDS Level" data-i18n="sensor_tds">ค่า TDS</option>
+          </select>
+        </div>
+        <div class="table-responsive">
+          <table class="table alarm-table mb-0">
+            <thead>
+              <tr>
+                <th data-i18n="col_time">Time</th>
+                <th data-i18n="col_sensor">Sensor</th>
+                <th data-i18n="col_value">Value</th>
+                <th data-i18n="col_message">Message</th>
+              </tr>
+            </thead>
+            <tbody id="alarmLogBody">
+              <tr class="alarm-log-empty">
+                <td colspan="4" data-i18n="no_alarm">ยังไม่มีการแจ้งเตือน</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================= SYSTEM EVENTS (valve commands) ========================= -->
+    <div class="col-12 col-xl-4">
+      <div class="control-panel h-100">
+        <div class="control-panel-header">
+          <i class="bi bi-clock-history"></i> Recent System Events
+        </div>
+        <p class="control-panel-desc">คำสั่งเปิด/ปิดน้ำล่าสุดจากหน้า Valve Control</p>
+        <ul class="event-list" id="systemEventList">
+          <li class="event-empty">ยังไม่มีเหตุการณ์</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ========================= FOOTER ========================= -->
+<footer class="app-footer">
+  <div class="container-fluid px-4 py-3 text-center">
+    <div class="footer-title">Smart Water System</div>
+    <div class="footer-subtitle" data-i18n="brand_sub_alerts">Alerts Center</div>
+  </div>
+</footer>
+
+<!-- ========================= CUSTOM FLOATING LANGUAGE SELECTOR (BOTTOM-LEFT) ========================= -->
+<div class="lang-floating-picker" id="langFloatingPicker">
+  <button type="button" class="lang-picker-btn" id="btnLangDropdown" aria-expanded="false" title="เลือกภาษา / Select Language">
+    <i class="bi bi-translate lang-floating-icon"></i>
+    <span class="lang-current-text" id="langCurrentText">🇹🇭 ภาษาไทย (TH)</span>
+    <i class="bi bi-chevron-down lang-arrow"></i>
+  </button>
+  <div class="lang-dropdown-menu" id="langDropdownMenu">
+    <button type="button" class="lang-dropdown-item active" data-lang="th">
+      <span class="lang-flag">🇹🇭</span>
+      <span class="lang-name">ภาษาไทย (TH)</span>
+      <i class="bi bi-check2 lang-check"></i>
+    </button>
+    <button type="button" class="lang-dropdown-item" data-lang="en">
+      <span class="lang-flag">🇬🇧</span>
+      <span class="lang-name">English (EN)</span>
+      <i class="bi bi-check2 lang-check"></i>
+    </button>
+  </div>
+</div>
+
+<!-- ========================= CUSTOM FLOATING DARK MODE BUTTON (BOTTOM-RIGHT) ========================= -->
+<div class="theme-floating-picker">
+  <button type="button" class="theme-floating-btn" id="btnThemeToggle" title="สลับ Dark Mode / Light Mode">
+    <i class="bi bi-moon-stars-fill theme-floating-icon"></i>
+    <span class="theme-floating-text" data-i18n="nav_dark">Dark Mode</span>
+  </button>
+</div>
+
+<!-- ========================= MOBILE NAV DRAWER (SLIDE FROM RIGHT) ========================= -->
+<div class="mobile-nav-backdrop" id="mobileNavBackdrop"></div>
+<aside class="mobile-nav-drawer" id="mobileNavDrawer">
+  <div class="mobile-drawer-header">
+    <div class="d-flex align-items-center gap-2">
+      <img src="logo.png" alt="Logo" class="app-logo-img" style="width:28px; height:28px;">
+      <span class="fw-bold fs-6">Smart Water System</span>
+    </div>
+    <button type="button" class="mobile-drawer-close" id="btnMobileDrawerClose" aria-label="ปิดเมนู">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+  <div class="mobile-drawer-body">
+    <nav class="mobile-drawer-nav">
+      <a href="welcome.html" class="mobile-nav-link" title="Welcome">
+        <i class="bi bi-house-door-fill"></i>
+        <span data-i18n="nav_welcome">หน้าแรก</span>
+      </a>
+      <a href="index.html" class="mobile-nav-link" title="Dashboard">
+        <i class="bi bi-speedometer2"></i>
+        <span data-i18n="nav_dashboard">แดชบอร์ด</span>
+      </a>
+      <a href="control.html" class="mobile-nav-link" title="Water Valve Control">
+        <i class="bi bi-sliders2"></i>
+        <span data-i18n="nav_control">ควบคุมวาล์ว</span>
+      </a>
+      <a href="alerts.html" class="mobile-nav-link active" title="Alerts Center">
+        <i class="bi bi-bell-fill"></i>
+        <span data-i18n="nav_alerts">ศูนย์แจ้งเตือน</span>
+      </a>
+      <button type="button" class="mobile-nav-link text-start w-100 bg-transparent border-0" id="btnMobileCredit" title="ทีมผู้จัดทำ">
+        <i class="bi bi-people-fill"></i>
+        <span data-i18n="nav_credit">ทีมผู้จัดทำ</span>
+      </button>
+    </nav>
+  </div>
+</aside>
+
+<!-- ========================= CREDIT MODAL ========================= -->
+<div class="credit-modal" id="creditModal">
+  <div class="credit-modal-panel">
+    <div class="credit-modal-header">
+      <div class="credit-modal-title"><i class="bi bi-people-fill"></i> ทีมผู้จัดทำ</div>
+      <button type="button" class="credit-modal-close" data-close-modal aria-label="ปิด">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <p class="credit-modal-subtitle">Smart Water System</p>
+    <ul class="credit-list" id="creditList"></ul>
+    <div class="credit-modal-footer">© 2026 Smart Water System</div>
+  </div>
+</div>
+
+<!-- ========================= SCRIPTS ========================= -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="lang.js"></script>
+<script src="credits.js"></script>
+<script src="theme.js"></script>
+<script src="alerts.js"></script>
+</body>
+</html>

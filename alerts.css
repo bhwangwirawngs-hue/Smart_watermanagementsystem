@@ -1,0 +1,459 @@
+/* ==========================================================================
+   alerts.css — Alerts / Anomaly Center page
+   ใช้ tokens ร่วมกับ style.css (ต้องโหลด style.css ก่อนไฟล์นี้)
+   ========================================================================== */
+
+/* ---------- Sync hint / empty state ---------- */
+.sync-hint {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: rgba(124, 58, 237, 0.06);
+  border: 1px solid var(--border-soft);
+  color: var(--text-secondary);
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+}
+
+.sync-hint i {
+  color: var(--accent-purple);
+  font-size: 1.1rem;
+}
+
+.sync-hint a {
+  color: var(--accent-purple);
+  font-weight: 600;
+}
+
+/* ---------- Section title ---------- */
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text-primary);
+  margin-bottom: 14px;
+}
+
+.section-title i {
+  color: var(--accent-amber);
+  margin-right: 8px;
+}
+
+/* ---------- Summary cards ---------- */
+.summary-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  height: 100%;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.summary-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(124, 58, 237, 0.14);
+  border-color: rgba(124, 58, 237, 0.4);
+}
+
+.summary-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: #fff;
+}
+
+.summary-icon-status { background: linear-gradient(135deg, var(--accent-purple), var(--accent-purple-dark, #5B21B6)); }
+.summary-icon-alarm  { background: linear-gradient(135deg, var(--accent-red), #b91c1c); }
+.summary-icon-total  { background: linear-gradient(135deg, var(--accent-amber), #b45309); }
+.summary-icon-update { background: linear-gradient(135deg, var(--accent-green), #15803d); }
+
+.summary-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+
+.summary-value {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--text-primary);
+}
+
+/* ---------- Active alarm cards ---------- */
+.alert-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  height: 100%;
+  box-shadow: var(--shadow-card);
+  border-left: 4px solid var(--accent-green);
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+
+.alert-card.is-alarm {
+  border-left-color: var(--accent-red);
+  background: linear-gradient(160deg, rgba(220, 38, 38, 0.06), var(--bg-panel));
+}
+
+.alert-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.alert-card-sensor {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+}
+
+.alert-card-tag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(22, 163, 74, 0.12);
+  color: var(--accent-green);
+}
+
+.alert-card.is-alarm .alert-card-tag {
+  background: rgba(220, 38, 38, 0.14);
+  color: var(--accent-red);
+}
+
+.alert-card-value {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.alert-card-time {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+/* ---------- Event list (valve commands) ---------- */
+.event-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.event-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(124, 58, 237, 0.04);
+  border: 1px solid var(--border-soft);
+  font-size: 0.8rem;
+}
+
+.event-item i {
+  color: var(--accent-purple);
+  margin-top: 2px;
+}
+
+.event-item-body {
+  min-width: 0;
+}
+
+.event-item-title {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.event-item-meta {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+.event-empty {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 18px 0;
+  font-size: 0.82rem;
+  list-style: none;
+}
+
+/* ---------- Filter select ---------- */
+.alarm-filter {
+  font-size: 0.78rem;
+  padding: 6px 30px 6px 12px;
+}
+
+/* ==========================================================================
+   DARK MODE OVERRIDES FOR ALERTS PAGE
+   ========================================================================== */
+[data-theme="dark"] body {
+  background: var(--bg-base);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .sync-hint {
+  background: rgba(167, 139, 250, 0.08);
+  border-color: rgba(167, 139, 250, 0.25);
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .section-title {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .summary-card {
+  background: rgba(24, 21, 40, 0.85);
+  border-color: rgba(167, 139, 250, 0.25);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .summary-card:hover {
+  border-color: rgba(167, 139, 250, 0.5);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="dark"] .summary-label {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .summary-value {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .alert-card {
+  background: #181528;
+  border-color: rgba(167, 139, 250, 0.25);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .alert-card.is-alarm {
+  background: linear-gradient(160deg, rgba(239, 68, 68, 0.22), #181528);
+  border-left-color: var(--accent-red);
+}
+
+[data-theme="dark"] .alert-card-sensor {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .alert-card-value {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .alert-card-time {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .event-item {
+  background: rgba(167, 139, 250, 0.08);
+  border-color: rgba(167, 139, 250, 0.22);
+}
+
+[data-theme="dark"] .event-item-title {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .event-item-meta {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .event-empty {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .form-select,
+[data-theme="dark"] .alarm-filter,
+[data-theme="dark"] .form-control-industrial {
+  background-color: #181528 !important;
+  color: #F3F1FD !important;
+  border-color: rgba(167, 139, 250, 0.35) !important;
+}
+
+[data-theme="dark"] .form-select option,
+[data-theme="dark"] .alarm-filter option {
+  background-color: #181528 !important;
+  color: #F3F1FD !important;
+}
+
+[data-theme="dark"] .alarm-table,
+[data-theme="dark"] .table {
+  color: #F3F1FD !important;
+}
+
+[data-theme="dark"] .alarm-table th,
+[data-theme="dark"] .table th {
+  color: #9F98BE !important;
+  border-bottom-color: rgba(167, 139, 250, 0.28) !important;
+  background: transparent !important;
+}
+
+[data-theme="dark"] .alarm-table td,
+[data-theme="dark"] .table td {
+  color: #F3F1FD !important;
+  border-bottom-color: rgba(167, 139, 250, 0.16) !important;
+  background: transparent !important;
+}
+
+[data-theme="dark"] .alarm-table tr,
+[data-theme="dark"] .table tr {
+  background: transparent !important;
+}
+
+[data-theme="dark"] .alarm-log-empty td {
+  color: #8A84A6 !important;
+}
+
+/* ---------- LINE Bot (@AquaGuardianAi) Button & Verification Card ---------- */
+.btn-line-bot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(34, 197, 94, 0.1);
+  color: #15803D;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 0.88rem;
+  text-decoration: none;
+  transition: all 0.25s ease;
+}
+
+.btn-line-bot:hover {
+  background: rgba(34, 197, 94, 0.2);
+  color: #166534;
+  border-color: rgba(34, 197, 94, 0.5);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(34, 197, 94, 0.2);
+}
+
+.verification-card {
+  background: rgba(124, 58, 237, 0.04);
+  border: 1px dashed rgba(124, 58, 237, 0.28);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+}
+
+.verification-code-badge {
+  background: linear-gradient(135deg, #7C3AED, #5B21B6);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: var(--radius-md);
+  box-shadow: 0 6px 18px rgba(124, 58, 237, 0.3);
+  display: inline-block;
+  min-width: 170px;
+}
+
+.verification-code-badge .code-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.9;
+  margin-bottom: 2px;
+}
+
+.verification-code-badge .code-value {
+  font-family: monospace;
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.verification-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent-purple);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .btn-line-bot {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ADE80;
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+[data-theme="dark"] .verification-card {
+  background: rgba(24, 21, 40, 0.9);
+  border-color: rgba(167, 139, 250, 0.3);
+}
+
+[data-theme="dark"] .verification-steps {
+  color: var(--text-secondary);
+}
+
+/* Official LINE Bot QR Code Wrapper */
+.qr-code-wrapper {
+  background: #ffffff;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  display: inline-block;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.qr-code-wrapper:hover {
+  transform: scale(1.06);
+  border-color: rgba(34, 197, 94, 0.7);
+  box-shadow: 0 8px 20px rgba(34, 197, 94, 0.25);
+}
+
+.line-qr-img {
+  width: 95px;
+  height: 95px;
+  object-fit: contain;
+  border-radius: 6px;
+  display: block;
+}
+
+.qr-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #16A34A;
+  margin-top: 6px;
+}

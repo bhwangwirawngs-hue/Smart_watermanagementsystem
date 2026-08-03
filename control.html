@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Water System — Valve Control</title>
+
+<!-- ตั้งค่าธีม Light/Dark ก่อนโหลด CSS เพื่อป้องกันจอกระพริบ -->
+<script>
+(function(){try{var t=localStorage.getItem('wpm_theme');document.documentElement.setAttribute('data-theme', t==='light'?'light':'dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
+</script>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="credit-modal.css">
+<link rel="stylesheet" href="control.css">
+</head>
+<body>
+
+<!-- ========================= HEADER ========================= -->
+<header class="app-header">
+  <div class="container-fluid px-4">
+    <div class="d-flex align-items-center justify-content-between py-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="brand-logo">
+          <img src="logo.png" alt="Smart Water System Logo" class="app-logo-img">
+        </div>
+        <div>
+          <h1 class="brand-title mb-0">Smart Water System</h1>
+          <span class="brand-subtitle" data-i18n="brand_sub_control">Valve Control — Remote Command to Arduino</span>
+        </div>
+      </div>
+
+        <!-- Desktop Navigation Links (>= 1200px) -->
+        <div class="d-none d-xl-flex align-items-center gap-2 gap-md-3">
+          <a href="welcome.html" class="util-btn" title="Welcome">
+            <i class="bi bi-house-door-fill"></i>
+            <span data-i18n="nav_welcome">Welcome</span>
+          </a>
+          <a href="index.html" class="util-btn" title="Dashboard">
+            <i class="bi bi-speedometer2"></i>
+            <span data-i18n="nav_dashboard">Dashboard</span>
+          </a>
+          <a href="control.html" class="util-btn active" title="Water Valve Control">
+            <i class="bi bi-sliders2"></i>
+            <span data-i18n="nav_control">Control</span>
+          </a>
+          <a href="alerts.html" class="util-btn" title="Alerts Center">
+            <i class="bi bi-bell-fill"></i>
+            <span data-i18n="nav_alerts">Alerts</span>
+          </a>
+          <button type="button" class="util-btn util-btn-credit" id="btnCredit" title="ทีมผู้จัดทำ">
+            <i class="bi bi-people-fill"></i>
+            <span data-i18n="nav_credit">Credit</span>
+          </button>
+
+          <div class="d-flex align-items-center gap-3 ms-2">
+            <div class="clock-widget text-end d-none d-md-block">
+              <div id="liveClock" class="live-clock">--:--:--</div>
+              <div id="liveDate" class="live-date">-- --- ----</div>
+            </div>
+            <div class="connection-pill" id="connectionPill">
+              <span class="status-dot online" id="statusDot"></span>
+              <span id="connectionText">System Online</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile & Tablet Hamburger Button (< 1200px including iPad Pro) -->
+        <button type="button" class="mobile-nav-toggle d-xl-none" id="btnMobileNavToggle" aria-label="เปิดเมนู" title="เมนู">
+          <i class="bi bi-list fs-2"></i>
+        </button>
+    </div>
+  </div>
+</header>
+
+<main class="container-fluid px-4 py-4">
+
+  <!-- ========================= VALVE STATUS HERO ========================= -->
+  <section class="mb-4">
+    <div class="valve-hero">
+      <div class="valve-hero-visual">
+        <div class="valve-ring" id="valveRing">
+          <i class="bi bi-water" id="valveRingIcon"></i>
+        </div>
+      </div>
+      <div class="valve-hero-info">
+        <span class="valve-hero-label" data-i18n="control_hero_label">Valve Node: PIPE-VALVE-01</span>
+        <h2 class="valve-hero-state" id="valveStateText">UNKNOWN</h2>
+        <p class="valve-hero-desc" id="valveStateDesc">กำลังเชื่อมต่อ Blynk Cloud เพื่อตรวจสอบสถานะ...</p>
+        <div class="valve-hero-meta">
+          <span><i class="bi bi-clock-history"></i> <span data-i18n="last_cmd_label">คำสั่งล่าสุด:</span> <strong id="lastCommandTime">--:--:--</strong></span>
+          <span><i class="bi bi-hdd-network"></i> <span data-i18n="channel_label">ช่องทาง:</span> <strong id="lastCommandChannel">Blynk REST API</strong></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= REDESIGNED BLYNK IOT CLOUD CONSOLE ========================= -->
+  <section class="mb-4">
+    <div class="control-panel">
+      <div class="control-panel-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-cpu-fill text-success fs-4"></i>
+          <div>
+            <h5 class="mb-0 fw-bold" data-i18n="blynk_panel_title">Blynk IoT Cloud Console (Virtual Pin Control)</h5>
+            <span class="text-muted small" data-i18n="blynk_panel_desc">ส่งคำสั่ง REST API ไปยังบอร์ด Arduino ผ่าน Blynk Cloud เพื่อเปิด-ปิดวาล์วน้ำระยะไกล</span>
+          </div>
+        </div>
+        <div class="connection-status-strip m-0" id="deviceConnectionStrip">
+          <span class="status-dot online" id="deviceStatusDot"></span>
+          <span id="deviceStatusText" data-i18n="blynk_ready_status">พร้อมเชื่อมต่อ Blynk IoT REST API</span>
+        </div>
+      </div>
+
+      <hr class="my-3 border-secondary border-opacity-25">
+
+      <!-- HERO ONE-CLICK ACTIONS -->
+      <div class="row g-3 mb-4">
+        <div class="col-12 col-md-6">
+          <button type="button" class="btn blynk-hero-action-btn blynk-open-action w-100 p-4 rounded-3 d-flex align-items-center justify-content-between" id="btnBlynkQuickOpen">
+            <div class="d-flex align-items-center gap-3">
+              <div class="blynk-icon-bubble bg-success bg-opacity-20 text-success rounded-circle p-3 fs-2">
+                <i class="bi bi-droplet-fill"></i>
+              </div>
+              <div class="text-start">
+                <h4 class="mb-1 fw-bold text-success" data-i18n="btn_quick_open">เปิดวาล์วน้ำ (OPEN VALVE)</h4>
+                <span class="small blynk-action-sub">Blynk REST API Update {Pin} = 1</span>
+              </div>
+            </div>
+            <i class="bi bi-arrow-right-circle-fill fs-2 text-success"></i>
+          </button>
+        </div>
+        <div class="col-12 col-md-6">
+          <button type="button" class="btn blynk-hero-action-btn blynk-close-action w-100 p-4 rounded-3 d-flex align-items-center justify-content-between" id="btnBlynkQuickClose">
+            <div class="d-flex align-items-center gap-3">
+              <div class="blynk-icon-bubble bg-danger bg-opacity-20 text-danger rounded-circle p-3 fs-2">
+                <i class="bi bi-slash-circle-fill"></i>
+              </div>
+              <div class="text-start">
+                <h4 class="mb-1 fw-bold text-danger" data-i18n="btn_quick_close">ปิดวาล์วน้ำ (CLOSE VALVE)</h4>
+                <span class="small blynk-action-sub">Blynk REST API Update {Pin} = 0</span>
+              </div>
+            </div>
+            <i class="bi bi-arrow-right-circle-fill fs-2 text-danger"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- CONNECTION CONFIG & ADVANCED COMMANDS -->
+      <div class="blynk-config-box p-3 p-md-4 rounded-3 mb-4">
+        <h6 class="fw-bold mb-3 blynk-config-title"><i class="bi bi-gear-wide-connected me-2"></i>ตั้งค่าการเชื่อมต่อ Blynk Cloud (Connection Settings)</h6>
+        
+        <div class="row g-3">
+          <div class="col-12 col-lg-5">
+            <label class="form-label-industrial" for="blynkAuthToken" data-i18n="blynk_token_label">Blynk Auth Token</label>
+            <div class="input-group">
+              <input type="password" class="form-control form-control-industrial" id="blynkAuthToken"
+                     placeholder="คัดลอก Auth Token จากแอป Blynk มาวางที่นี่..." value="">
+              <button class="btn btn-outline-secondary" type="button" id="btnToggleTokenVisibility" title="แสดง/ซ่อน Token">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+          <div class="col-12 col-md-4 col-lg-3">
+            <label class="form-label-industrial" for="blynkServerHost" data-i18n="blynk_region_label">Blynk Server Region</label>
+            <select class="form-select form-control-industrial" id="blynkServerHost">
+              <option value="blynk.cloud" selected>blynk.cloud (Global)</option>
+              <option value="sgp1.blynk.cloud">sgp1.blynk.cloud (Asia SGP)</option>
+              <option value="ny3.blynk.cloud">ny3.blynk.cloud (US NY)</option>
+              <option value="fra1.blynk.cloud">fra1.blynk.cloud (Europe FRA)</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-4 col-lg-2">
+            <label class="form-label-industrial" for="blynkTargetPin" data-i18n="blynk_pin_label">Virtual Pin</label>
+            <input type="text" class="form-control form-control-industrial text-center fw-bold" id="blynkTargetPin"
+                   placeholder="v0" value="v0">
+          </div>
+          <div class="col-6 col-md-4 col-lg-2">
+            <label class="form-label-industrial" for="blynkPinValue" data-i18n="blynk_val_label">Value</label>
+            <input type="text" class="form-control form-control-industrial text-center fw-bold" id="blynkPinValue"
+                   placeholder="1 / 0" value="1">
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-3 justify-content-end">
+          <button class="btn btn-industrial btn-update px-4" id="btnBlynkGet">
+            <i class="bi bi-download"></i> <span data-i18n="btn_blynk_get">GET อ่านค่า</span>
+          </button>
+          <button class="btn btn-industrial btn-start px-4" id="btnBlynkUpdate">
+            <i class="bi bi-upload"></i> <span data-i18n="btn_blynk_update">UPDATE ส่งค่า</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- LIVE RESPONSE TERMINAL CONSOLE -->
+      <div>
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="small text-muted fw-bold"><i class="bi bi-terminal-fill me-1"></i> Live Terminal Output Console</span>
+          <span class="cmd-dot" id="cmdDot"></span>
+        </div>
+        <div class="blynk-console-wrap p-3 rounded" id="blynkConsoleOutput" style="background:#0F172A; color:#38BDF8; font-family:monospace; font-size:0.85rem; min-height:100px; max-height:150px; overflow-y:auto; border:1px solid #1E293B;">
+          <div><span style="color:#A78BFA;">[Blynk Console]</span> พร้อมส่งคำสั่ง REST API ไปยัง Blynk Cloud หรือ Arduino Q Wi-Fi...</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================= ARDUINO Q WIFI IP CONSOLE ========================= -->
+  <section class="mb-4">
+    <div class="control-panel" id="arduinoWifiPanel">
+      <div class="control-panel-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-wifi text-primary fs-4"></i>
+          <div>
+            <h5 class="mb-0 fw-bold" data-i18n="arduino_panel_title">Arduino Q Wi-Fi IP Console (Direct Local Control)</h5>
+            <span class="text-muted small" data-i18n="arduino_panel_desc">กำหนดและบันทึก IP Address ของบอร์ด Arduino Q เพื่อสั่งการและควบคุมวาล์วน้ำผ่านเครือข่าย Wi-Fi ท้องถิ่น (Local Network)</span>
+          </div>
+        </div>
+        <div class="connection-status-strip m-0" id="arduinoConnectionStrip">
+          <span class="status-dot online" id="arduinoStatusDot"></span>
+          <span id="arduinoStatusText" data-i18n="arduino_wifi_ready">พร้อมเชื่อมต่อ Arduino Q ผ่าน Wi-Fi</span>
+        </div>
+      </div>
+
+      <hr class="my-3 border-secondary border-opacity-25">
+
+      <!-- ARDUINO Q IP CONFIG FORM -->
+      <div class="blynk-config-box p-3 p-md-4 rounded-3 mb-4">
+        <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+          <h6 class="fw-bold mb-0 blynk-config-title"><i class="bi bi-router-fill me-2"></i>ตั้งค่า IP Address ของ Arduino Q (Wi-Fi Configuration)</h6>
+          <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-2 rounded-pill">
+            <i class="bi bi-broadcast me-1"></i> Local Network REST API
+          </span>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-12 col-md-4">
+            <label class="form-label-industrial" for="arduinoDeviceName" data-i18n="arduino_name_label">ชื่ออุปกรณ์ (Device Name)</label>
+            <input type="text" class="form-control form-control-industrial" id="arduinoDeviceName"
+                   placeholder="เช่น Arduino Q - Main Pipeline" value="Arduino Q Node 1">
+          </div>
+          <div class="col-12 col-md-5">
+            <label class="form-label-industrial" for="arduinoIpAddress" data-i18n="arduino_ip_label">Arduino Q IP Address</label>
+            <div class="input-group">
+              <span class="input-group-text bg-dark-subtle border-secondary border-opacity-25 text-muted">
+                <i class="bi bi-hdd-network"></i>
+              </span>
+              <input type="text" class="form-control form-control-industrial fw-bold" id="arduinoIpAddress"
+                     placeholder="192.168.1.150" value="192.168.1.150">
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label-industrial" for="arduinoPort" data-i18n="arduino_port_label">Port</label>
+            <input type="number" class="form-control form-control-industrial text-center fw-bold" id="arduinoPort"
+                   placeholder="80" value="80" min="1" max="65535">
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-between mt-3 flex-wrap gap-2">
+          <div class="small-note text-muted">
+            <i class="bi bi-info-circle me-1"></i> รองรับ HTTP GET REST API (เช่น <code>http://192.168.1.150:80/open</code> และ <code>/close</code>)
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-industrial btn-update px-3" id="btnArduinoPing">
+              <i class="bi bi-activity"></i> <span data-i18n="btn_arduino_ping">ทดสอบการเชื่อมต่อ (Ping IP)</span>
+            </button>
+            <button type="button" class="btn btn-industrial btn-start px-3" id="btnArduinoSave">
+              <i class="bi bi-save"></i> <span data-i18n="btn_arduino_save">บันทึก IP</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUICK WIFI ACTIONS FOR ARDUINO Q -->
+      <div class="row g-3 mb-4">
+        <div class="col-12 col-md-6">
+          <button type="button" class="btn blynk-hero-action-btn blynk-open-action w-100 p-3 rounded-3 d-flex align-items-center justify-content-between" id="btnArduinoWifiOpen">
+            <div class="d-flex align-items-center gap-3">
+              <div class="blynk-icon-bubble bg-success bg-opacity-20 text-success rounded-circle p-3 fs-3">
+                <i class="bi bi-wifi-2"></i>
+              </div>
+              <div class="text-start">
+                <h5 class="mb-1 fw-bold text-success" data-i18n="btn_arduino_open">เปิดวาล์วผ่าน Wi-Fi (OPEN)</h5>
+                <span class="small blynk-action-sub" id="arduinoOpenSub">HTTP GET http://192.168.1.150:80/open</span>
+              </div>
+            </div>
+            <i class="bi bi-send-fill fs-4 text-success"></i>
+          </button>
+        </div>
+        <div class="col-12 col-md-6">
+          <button type="button" class="btn blynk-hero-action-btn blynk-close-action w-100 p-3 rounded-3 d-flex align-items-center justify-content-between" id="btnArduinoWifiClose">
+            <div class="d-flex align-items-center gap-3">
+              <div class="blynk-icon-bubble bg-danger bg-opacity-20 text-danger rounded-circle p-3 fs-3">
+                <i class="bi bi-wifi-off"></i>
+              </div>
+              <div class="text-start">
+                <h5 class="mb-1 fw-bold text-danger" data-i18n="btn_arduino_close">ปิดวาล์วผ่าน Wi-Fi (CLOSE)</h5>
+                <span class="small blynk-action-sub" id="arduinoCloseSub">HTTP GET http://192.168.1.150:80/close</span>
+              </div>
+            </div>
+            <i class="bi bi-send-fill fs-4 text-danger"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- SAVED ARDUINO Q DEVICES LIST -->
+      <div class="saved-devices-card p-3 rounded-3 mb-2" style="background: rgba(124, 58, 237, 0.03); border: 1px dashed rgba(124, 58, 237, 0.2);">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="small text-muted fw-bold"><i class="bi bi-cpu me-1"></i> <span data-i18n="arduino_saved_devices">รายการบอร์ด Arduino Q ที่บันทึกไว้</span></span>
+          <button type="button" class="btn btn-sm btn-link text-muted p-0 text-decoration-none" id="btnClearSavedArduinoIps">
+            <i class="bi bi-trash me-1"></i>ล้างรายการ
+          </button>
+        </div>
+        <div class="d-flex flex-wrap gap-2" id="arduinoSavedListContainer">
+          <!-- Dynamically populated saved Arduino Q devices -->
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================= COMMAND LOG ========================= -->
+  <section class="mb-4">
+    <div class="control-panel" id="commandLogPanel">
+      <div class="control-panel-header">
+        <i class="bi bi-journal-code"></i> <span data-i18n="col_command">Command Log</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table alarm-table mb-0">
+          <thead>
+            <tr>
+              <th data-i18n="col_time">Time</th>
+              <th data-i18n="col_command">Command</th>
+              <th data-i18n="col_channel">Channel</th>
+              <th data-i18n="col_result">Result</th>
+            </tr>
+          </thead>
+          <tbody id="commandLogBody">
+            <tr class="alarm-log-empty">
+              <td colspan="4" data-i18n="no_command">ยังไม่มีการส่งคำสั่ง</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ========================= FOOTER ========================= -->
+<footer class="app-footer">
+  <div class="container-fluid px-4 py-3 text-center">
+    <div class="footer-title">Smart Water System</div>
+    <div class="footer-subtitle">Valve Control Module</div>
+  </div>
+</footer>
+
+<!-- ========================= CUSTOM FLOATING LANGUAGE SELECTOR (BOTTOM-LEFT) ========================= -->
+<div class="lang-floating-picker" id="langFloatingPicker">
+  <button type="button" class="lang-picker-btn" id="btnLangDropdown" aria-expanded="false" title="เลือกภาษา / Select Language">
+    <i class="bi bi-translate lang-floating-icon"></i>
+    <span class="lang-current-text" id="langCurrentText">🇹🇭 ภาษาไทย (TH)</span>
+    <i class="bi bi-chevron-down lang-arrow"></i>
+  </button>
+  <div class="lang-dropdown-menu" id="langDropdownMenu">
+    <button type="button" class="lang-dropdown-item active" data-lang="th">
+      <span class="lang-flag">🇹🇭</span>
+      <span class="lang-name">ภาษาไทย (TH)</span>
+      <i class="bi bi-check2 lang-check"></i>
+    </button>
+    <button type="button" class="lang-dropdown-item" data-lang="en">
+      <span class="lang-flag">🇬🇧</span>
+      <span class="lang-name">English (EN)</span>
+      <i class="bi bi-check2 lang-check"></i>
+    </button>
+  </div>
+</div>
+
+<!-- ========================= CUSTOM FLOATING DARK MODE BUTTON (BOTTOM-RIGHT) ========================= -->
+<div class="theme-floating-picker">
+  <button type="button" class="theme-floating-btn" id="btnThemeToggle" title="สลับ Dark Mode / Light Mode">
+    <i class="bi bi-moon-stars-fill theme-floating-icon"></i>
+    <span class="theme-floating-text" data-i18n="nav_dark">Dark Mode</span>
+  </button>
+</div>
+
+<!-- ========================= MOBILE NAV DRAWER (SLIDE FROM RIGHT) ========================= -->
+<div class="mobile-nav-backdrop" id="mobileNavBackdrop"></div>
+<aside class="mobile-nav-drawer" id="mobileNavDrawer">
+  <div class="mobile-drawer-header">
+    <div class="d-flex align-items-center gap-2">
+      <img src="logo.png" alt="Logo" class="app-logo-img" style="width:28px; height:28px;">
+      <span class="fw-bold fs-6">Smart Water System</span>
+    </div>
+    <button type="button" class="mobile-drawer-close" id="btnMobileDrawerClose" aria-label="ปิดเมนู">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+  <div class="mobile-drawer-body">
+    <nav class="mobile-drawer-nav">
+      <a href="welcome.html" class="mobile-nav-link" title="Welcome">
+        <i class="bi bi-house-door-fill"></i>
+        <span data-i18n="nav_welcome">หน้าแรก</span>
+      </a>
+      <a href="index.html" class="mobile-nav-link" title="Dashboard">
+        <i class="bi bi-speedometer2"></i>
+        <span data-i18n="nav_dashboard">แดชบอร์ด</span>
+      </a>
+      <a href="control.html" class="mobile-nav-link active" title="Water Valve Control">
+        <i class="bi bi-sliders2"></i>
+        <span data-i18n="nav_control">ควบคุมวาล์ว</span>
+      </a>
+      <a href="alerts.html" class="mobile-nav-link" title="Alerts Center">
+        <i class="bi bi-bell-fill"></i>
+        <span data-i18n="nav_alerts">ศูนย์แจ้งเตือน</span>
+      </a>
+      <button type="button" class="mobile-nav-link text-start w-100 bg-transparent border-0" id="btnMobileCredit" title="ทีมผู้จัดทำ">
+        <i class="bi bi-people-fill"></i>
+        <span data-i18n="nav_credit">ทีมผู้จัดทำ</span>
+      </button>
+    </nav>
+  </div>
+</aside>
+
+<!-- ========================= CREDIT MODAL ========================= -->
+<div class="credit-modal" id="creditModal">
+  <div class="credit-modal-panel">
+    <div class="credit-modal-header">
+      <div class="credit-modal-title"><i class="bi bi-people-fill"></i> <span data-i18n="credit_title">ทีมผู้จัดทำ</span></div>
+      <button type="button" class="credit-modal-close" data-close-modal aria-label="ปิด">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <p class="credit-modal-subtitle" data-i18n="credit_subtitle">Smart Water System</p>
+    <ul class="credit-list" id="creditList"></ul>
+    <div class="credit-modal-footer">© 2026 Smart Water System</div>
+  </div>
+</div>
+
+<!-- ========================= CONFIRM MODAL ========================= -->
+<div class="credit-modal" id="confirmModal">
+  <div class="credit-modal-panel confirm-modal-panel">
+    <div class="credit-modal-header">
+      <div class="credit-modal-title" id="confirmModalTitle"><i class="bi bi-exclamation-triangle-fill"></i> ยืนยันคำสั่ง</div>
+      <button type="button" class="credit-modal-close" data-close-confirm aria-label="ปิด">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <p class="confirm-modal-text" id="confirmModalText">คุณต้องการส่งคำสั่งนี้ใช่หรือไม่?</p>
+    <div class="d-flex gap-2 mt-3">
+      <button class="btn btn-industrial btn-stop w-100" data-close-confirm>ยกเลิก</button>
+      <button class="btn btn-industrial btn-update w-100" id="btnConfirmCommand">ยืนยันส่งคำสั่ง</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========================= SCRIPTS ========================= -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="lang.js"></script>
+<script src="credits.js"></script>
+<script src="theme.js"></script>
+<script src="control.js"></script>
+</body>
+</html>

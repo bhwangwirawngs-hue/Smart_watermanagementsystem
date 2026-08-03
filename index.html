@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Water System — Real-time SCADA Dashboard</title>
+
+  <!-- ตั้งค่าธีม Light/Dark ก่อนโหลด CSS เพื่อป้องกันจอกระพริบ -->
+  <script>
+    (function () { try { var t = localStorage.getItem('wpm_theme'); document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); } catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); } })();
+  </script>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons (ใช้เป็นไอคอนสำหรับ Gauge / Water / Warning ฯลฯ) -->
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="credit-modal.css">
+</head>
+
+<body>
+
+  <!-- ========================= HEADER ========================= -->
+  <header class="app-header">
+    <div class="container-fluid px-4">
+      <div class="d-flex align-items-center justify-content-between py-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="brand-logo">
+            <img src="logo.png" alt="Smart Water System Logo" class="app-logo-img">
+          </div>
+          <div>
+            <h1 class="brand-title mb-0">Smart Water System</h1>
+            <span class="brand-subtitle">SCADA-Style Real-Time Sensor Dashboard</span>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation Links (>= 1200px) -->
+        <div class="d-none d-xl-flex align-items-center gap-2 gap-md-3">
+          <a href="welcome.html" class="util-btn" title="Welcome">
+            <i class="bi bi-house-door-fill"></i>
+            <span data-i18n="nav_welcome">Welcome</span>
+          </a>
+          <a href="index.html" class="util-btn active" title="Dashboard">
+            <i class="bi bi-speedometer2"></i>
+            <span data-i18n="nav_dashboard">Dashboard</span>
+          </a>
+          <a href="control.html" class="util-btn" title="Water Valve Control">
+            <i class="bi bi-sliders2"></i>
+            <span data-i18n="nav_control">Control</span>
+          </a>
+          <a href="alerts.html" class="util-btn" title="Alerts Center">
+            <i class="bi bi-bell-fill"></i>
+            <span data-i18n="nav_alerts">Alerts</span>
+          </a>
+          <button type="button" class="util-btn util-btn-credit" id="btnCredit" title="ทีมผู้จัดทำ">
+            <i class="bi bi-people-fill"></i>
+            <span data-i18n="nav_credit">Credit</span>
+          </button>
+          <div class="clock-widget text-end d-none d-md-block">
+            <div id="liveClock" class="live-clock">--:--:--</div>
+            <div id="liveDate" class="live-date">-- --- ----</div>
+          </div>
+          <div class="connection-pill" id="connectionPill">
+            <span class="pulse-dot"></span>
+            <span id="connectionText">System Online</span>
+          </div>
+        </div>
+
+        <!-- Mobile & Tablet Hamburger Button (< 1200px including iPad Pro) -->
+        <button type="button" class="mobile-nav-toggle d-xl-none" id="btnMobileNavToggle" aria-label="เปิดเมนู" title="เมนู">
+          <i class="bi bi-list fs-2"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-fluid px-4 py-4">
+
+    <!-- ========================= ALARM BANNER ========================= -->
+    <div id="alarmBanner" class="alarm-banner d-none">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <span id="alarmBannerText">Alarm Detected</span>
+    </div>
+
+    <!-- ========================= SENSOR CARDS ========================= -->
+    <section class="mb-4">
+      <div class="row g-3" id="sensorCards">
+
+        <!-- Pressure Card -->
+        <div class="col-12 col-md-4">
+          <div class="sensor-card" id="card-pressure" data-sensor="pressure">
+            <div class="alarm-flag d-none">
+              <i class="bi bi-exclamation-triangle-fill"></i> <span data-i18n="sensor_alarm">ALARM</span>
+              <span class="alarm-time" id="time-pressure"></span>
+            </div>
+            <div class="sensor-card-top">
+              <div class="sensor-icon icon-pressure">
+                <i class="bi bi-speedometer2"></i>
+              </div>
+              <span class="sensor-status-tag normal" id="tag-pressure" data-i18n="sensor_normal">NORMAL</span>
+            </div>
+            <div class="sensor-label" data-i18n="sensor_pressure">ความดัน</div>
+            <div class="sensor-value">
+              <span id="val-pressure">0.11</span>
+              <span class="sensor-unit">Bar</span>
+            </div>
+            <div class="sensor-gauge">
+              <div class="sensor-gauge-fill" id="gauge-pressure" style="width: 15%;"></div>
+            </div>
+            <div class="sensor-range" data-i18n="range_pressure">Range: 0.1 – 1.0 Bar</div>
+          </div>
+        </div>
+
+        <!-- Flow Rate Card -->
+        <div class="col-12 col-md-4">
+          <div class="sensor-card" id="card-flow" data-sensor="flow">
+            <div class="alarm-flag d-none">
+              <i class="bi bi-exclamation-triangle-fill"></i> <span data-i18n="sensor_alarm">ALARM</span>
+              <span class="alarm-time" id="time-flow"></span>
+            </div>
+            <div class="sensor-card-top">
+              <div class="sensor-icon icon-flow">
+                <i class="bi bi-droplet-half"></i>
+              </div>
+              <span class="sensor-status-tag normal" id="tag-flow" data-i18n="sensor_normal">NORMAL</span>
+            </div>
+            <div class="sensor-label" data-i18n="sensor_flow">การไหลของน้ำ</div>
+            <div class="sensor-value">
+              <span id="val-flow">0.0</span>
+              <span class="sensor-unit">L/min</span>
+            </div>
+            <div class="sensor-gauge">
+              <div class="sensor-gauge-fill" id="gauge-flow" style="width: 0%;"></div>
+            </div>
+            <div class="sensor-range" data-i18n="range_flow">Range: &gt; 0 L/min</div>
+          </div>
+        </div>
+
+        <!-- TDS Card -->
+        <div class="col-12 col-md-4">
+          <div class="sensor-card" id="card-tds" data-sensor="tds">
+            <div class="alarm-flag d-none">
+              <i class="bi bi-exclamation-triangle-fill"></i> <span data-i18n="sensor_alarm">ALARM</span>
+              <span class="alarm-time" id="time-tds"></span>
+            </div>
+            <div class="sensor-card-top">
+              <div class="sensor-icon icon-tds">
+                <i class="bi bi-water"></i>
+              </div>
+              <span class="sensor-status-tag normal" id="tag-tds" data-i18n="sensor_normal">NORMAL</span>
+            </div>
+            <div class="sensor-label" data-i18n="sensor_tds">ค่า TDS</div>
+            <div class="sensor-value">
+              <span id="val-tds">309</span>
+              <span class="sensor-unit">ppm</span>
+            </div>
+            <div class="sensor-gauge">
+              <div class="sensor-gauge-fill" id="gauge-tds" style="width: 25%;"></div>
+            </div>
+            <div class="sensor-range" data-i18n="range_tds">Safe: 0 – 1000 ppm</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- System Status strip -->
+      <div class="status-strip mt-3">
+        <div class="status-strip-item">
+          <i class="bi bi-hdd-network"></i>
+          <span>Node: PIPE-SEG-01</span>
+        </div>
+        <div class="status-strip-item">
+          <span class="status-dot online" id="statusDot"></span>
+          <span id="statusText">Online</span>
+        </div>
+        <div class="status-strip-item">
+          <i class="bi bi-arrow-repeat"></i>
+          <span>Last Update: <span id="lastUpdateTime">--:--:--</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================= WEATHER FORECAST & ARDUINO Q LAB ========================= -->
+    <section class="mb-4">
+      <div class="weather-panel hover-lift">
+        <div class="weather-panel-header">
+          <div class="weather-title-wrap">
+            <div class="weather-icon-main" id="weatherMainIcon">
+              <i class="bi bi-cpu-fill"></i>
+            </div>
+            <div>
+              <h2 class="weather-title">พยากรณ์อากาศ &amp; สภาพแวดล้อม Realtime (Arduino Lab Feed)</h2>
+              <div class="weather-location">
+                <i class="bi bi-geo-alt-fill text-danger"></i>
+                <span id="weatherStationLocation">อ.วังน้ำเย็น จ.สระแก้ว (Wang Nam Yen, Sa Kaeo)</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="arduino-q-pill offline" id="btnArduinoQModal"
+            title="ตั้งค่า Arduino Q / Science Lab">
+            <span class="arduino-q-dot offline" id="arduinoQDot"></span>
+            <i class="bi bi-cpu-fill"></i>
+            <span id="arduinoQPillText">Arduino Lab: Offline</span>
+          </button>
+        </div>
+
+        <!-- Main weather display -->
+        <div class="weather-hero-row">
+          <div>
+            <div class="weather-temp-box">
+              <div class="weather-temp-num is-offline" id="weatherTemp">Offline</div>
+              <div class="weather-temp-unit d-none">°C</div>
+            </div>
+            <div class="weather-condition-text is-offline" id="weatherCondition">Arduino Lab: Disconnected / Waiting for
+              Board Input</div>
+          </div>
+
+          <div class="weather-metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label"><i class="bi bi-droplet"></i> ความชื้น (Humidity)</div>
+              <div class="metric-value is-offline" id="weatherHumidity">Offline</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label"><i class="bi bi-speedometer"></i> ความกดอากาศ</div>
+              <div class="metric-value is-offline" id="weatherPressure">Offline</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label"><i class="bi bi-wind"></i> ความเร็วลม</div>
+              <div class="metric-value is-offline" id="weatherWind">Offline</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label"><i class="bi bi-brightness-high"></i> ดัชนี UV</div>
+              <div class="metric-value is-offline" id="weatherUv">Offline</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label"><i class="bi bi-cloud-haze2"></i> คุณภาพอากาศ (AQI)</div>
+              <div class="metric-value is-offline" id="weatherAqi">Offline</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5-Day Forecast -->
+        <div class="forecast-strip" id="weatherForecastStrip">
+          <!-- generated by script.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================= 20-BAR CHARTS ========================= -->
+    <section class="mb-4">
+      <div class="row g-3" id="chartsRow">
+        <div class="col-12 col-lg-4">
+          <div class="chart-panel">
+            <div class="chart-panel-header d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-bar-chart-fill"></i> <span data-i18n="chart_pressure_title">Pressure (20 แท่งล่าสุด)</span></span>
+              <span class="chart-unit" id="chartPressureVal">-- Bar</span>
+            </div>
+            <div class="tailwind-barchart-container" id="barChartPressure"></div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-4">
+          <div class="chart-panel">
+            <div class="chart-panel-header d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-bar-chart-fill"></i> <span data-i18n="chart_flow_title">Flow Rate (20 แท่งล่าสุด)</span></span>
+              <span class="chart-unit" id="chartFlowVal">-- L/min</span>
+            </div>
+            <div class="tailwind-barchart-container" id="barChartFlow"></div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-4">
+          <div class="chart-panel">
+            <div class="chart-panel-header d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-bar-chart-fill"></i> <span data-i18n="chart_tds_title">TDS Level (20 แท่งล่าสุด)</span></span>
+              <span class="chart-unit" id="chartTdsVal">-- ppm</span>
+            </div>
+            <div class="tailwind-barchart-container" id="barChartTds"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================= CONTROLS: SIMULATION + INPUT ========================= -->
+    <section class="mb-4">
+      <div class="row g-3" id="controlsRow">
+
+        <!-- Auto Simulation -->
+        <div class="col-12 col-lg-4">
+          <div class="control-panel h-100">
+            <div class="control-panel-header">
+              <i class="bi bi-cpu"></i> <span data-i18n="sim_title">Auto Simulation</span>
+            </div>
+            <p class="control-panel-desc" data-i18n="sim_desc">
+              สุ่มค่า Sensor ใหม่ทุก 1 วินาที เพื่อจำลองการทำงานแบบ SCADA จริง
+            </p>
+            <div class="d-flex gap-2">
+              <button class="btn btn-industrial btn-start w-100" id="btnStartSim">
+                <i class="bi bi-play-fill"></i> <span data-i18n="sim_start">Start Simulation</span>
+              </button>
+              <button class="btn btn-industrial btn-stop w-100" id="btnStopSim" disabled>
+                <i class="bi bi-stop-fill"></i> <span data-i18n="sim_stop">Stop Simulation</span>
+              </button>
+            </div>
+            <div class="sim-indicator mt-3" id="simIndicator">
+              <span class="sim-dot"></span>
+              <span id="simIndicatorText" data-i18n="sim_stopped">Simulation Stopped</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Manual Sensor Input Simulation -->
+        <div class="col-12 col-lg-8">
+          <div class="control-panel h-100">
+            <div class="control-panel-header">
+              <i class="bi bi-sliders"></i> <span data-i18n="manual_input_title">Manual Sensor Input</span>
+            </div>
+            <p class="control-panel-desc" data-i18n="manual_input_desc">
+              จำลองค่าจาก Sensor ด้วยตนเอง แล้วกด "Update Sensor" เพื่ออัปเดต Dashboard และกราฟทันที
+            </p>
+
+            <div class="row g-3">
+              <div class="col-12 col-md-4">
+                <label class="form-label-industrial" for="inputFlow"><span data-i18n="sensor_flow">การไหลของน้ำ</span> (L/min)</label>
+                <input type="number" step="1" class="form-control form-control-industrial" id="inputFlow" value="120">
+              </div>
+              <div class="col-12 col-md-4">
+                <label class="form-label-industrial" for="inputPressure"><span data-i18n="sensor_pressure">ความดัน</span> (Bar)</label>
+                <input type="number" step="0.1" class="form-control form-control-industrial" id="inputPressure"
+                  value="0.5">
+              </div>
+              <div class="col-12 col-md-4">
+                <label class="form-label-industrial" for="inputTds"><span data-i18n="sensor_tds">ค่า TDS</span> (ppm)</label>
+                <input type="number" step="10" class="form-control form-control-industrial" id="inputTds" value="450">
+              </div>
+            </div>
+
+            <button class="btn btn-industrial btn-update w-100 mt-3" id="btnUpdateSensor">
+              <i class="bi bi-cloud-arrow-up-fill me-1"></i> <span data-i18n="btn_update_sensor">Update Sensor</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================= ALARM LOG ========================= -->
+    <section class="mb-4">
+      <div class="control-panel" id="alarmLogPanel">
+        <div class="control-panel-header">
+          <i class="bi bi-journal-text"></i> <span data-i18n="alarm_log_title">Alarm Log History</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table alarm-table mb-0">
+            <thead>
+              <tr>
+                <th data-i18n="col_time">Time</th>
+                <th data-i18n="col_sensor">Sensor</th>
+                <th data-i18n="col_value">Value</th>
+                <th data-i18n="col_message">Message</th>
+              </tr>
+            </thead>
+            <tbody id="alarmLogBody">
+              <tr class="alarm-log-empty">
+                <td colspan="4" data-i18n="no_alarm">ยังไม่มีการแจ้งเตือน</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================= FOOTER ========================= -->
+  <footer class="app-footer">
+    <div class="container-fluid px-4 py-3 text-center">
+      <div class="footer-title">Smart Water System</div>
+      <div class="footer-subtitle" data-i18n="welcome_footer">Real-time Sensor Dashboard</div>
+    </div>
+  </footer>
+
+  <!-- ========================= CUSTOM FLOATING LANGUAGE SELECTOR (BOTTOM-LEFT) ========================= -->
+  <div class="lang-floating-picker" id="langFloatingPicker">
+    <button type="button" class="lang-picker-btn" id="btnLangDropdown" aria-expanded="false" title="เลือกภาษา / Select Language">
+      <i class="bi bi-translate lang-floating-icon"></i>
+      <span class="lang-current-text" id="langCurrentText">🇹🇭 ภาษาไทย (TH)</span>
+      <i class="bi bi-chevron-down lang-arrow"></i>
+    </button>
+    <div class="lang-dropdown-menu" id="langDropdownMenu">
+      <button type="button" class="lang-dropdown-item active" data-lang="th">
+        <span class="lang-flag">🇹🇭</span>
+        <span class="lang-name">ภาษาไทย (TH)</span>
+        <i class="bi bi-check2 lang-check"></i>
+      </button>
+      <button type="button" class="lang-dropdown-item" data-lang="en">
+        <span class="lang-flag">🇬🇧</span>
+        <span class="lang-name">English (EN)</span>
+        <i class="bi bi-check2 lang-check"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================= CUSTOM FLOATING DARK MODE BUTTON (BOTTOM-RIGHT) ========================= -->
+  <div class="theme-floating-picker">
+    <button type="button" class="theme-floating-btn" id="btnThemeToggle" title="สลับ Dark Mode / Light Mode">
+      <i class="bi bi-moon-stars-fill theme-floating-icon"></i>
+      <span class="theme-floating-text" data-i18n="nav_dark">Dark Mode</span>
+    </button>
+  </div>
+
+  <!-- ========================= MOBILE NAV DRAWER (SLIDE FROM RIGHT) ========================= -->
+  <div class="mobile-nav-backdrop" id="mobileNavBackdrop"></div>
+  <aside class="mobile-nav-drawer" id="mobileNavDrawer">
+    <div class="mobile-drawer-header">
+      <div class="d-flex align-items-center gap-2">
+        <img src="logo.png" alt="Logo" class="app-logo-img" style="width:28px; height:28px;">
+        <span class="fw-bold fs-6">Smart Water System</span>
+      </div>
+      <button type="button" class="mobile-drawer-close" id="btnMobileDrawerClose" aria-label="ปิดเมนู">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <div class="mobile-drawer-body">
+      <nav class="mobile-drawer-nav">
+        <a href="welcome.html" class="mobile-nav-link" title="Welcome">
+          <i class="bi bi-house-door-fill"></i>
+          <span data-i18n="nav_welcome">หน้าแรก</span>
+        </a>
+        <a href="index.html" class="mobile-nav-link active" title="Dashboard">
+          <i class="bi bi-speedometer2"></i>
+          <span data-i18n="nav_dashboard">แดชบอร์ด</span>
+        </a>
+        <a href="control.html" class="mobile-nav-link" title="Water Valve Control">
+          <i class="bi bi-sliders2"></i>
+          <span data-i18n="nav_control">ควบคุมวาล์ว</span>
+        </a>
+        <a href="alerts.html" class="mobile-nav-link" title="Alerts Center">
+          <i class="bi bi-bell-fill"></i>
+          <span data-i18n="nav_alerts">ศูนย์แจ้งเตือน</span>
+        </a>
+        <button type="button" class="mobile-nav-link text-start w-100 bg-transparent border-0" id="btnMobileCredit" title="ทีมผู้จัดทำ">
+          <i class="bi bi-people-fill"></i>
+          <span data-i18n="nav_credit">ทีมผู้จัดทำ</span>
+        </button>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- ========================= CREDIT MODAL ========================= -->
+  <div class="credit-modal" id="creditModal">
+    <div class="credit-modal-panel">
+      <div class="credit-modal-header">
+        <div class="credit-modal-title"><i class="bi bi-people-fill"></i> ทีมผู้จัดทำ</div>
+        <button type="button" class="credit-modal-close" data-close-modal aria-label="ปิด">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <p class="credit-modal-subtitle">Smart Water System</p>
+      <ul class="credit-list" id="creditList"></ul>
+      <div class="credit-modal-footer">© 2026 Smart Water System</div>
+    </div>
+  </div>
+
+  <!-- ========================= GOOGLE SHEETS TEMPLATE GUIDE MODAL ========================= -->
+  <div class="credit-modal" id="gsheetHelpModal">
+    <div class="credit-modal-panel">
+      <div class="credit-modal-header gsheet-modal-header d-flex justify-content-between align-items-center">
+        <div class="credit-modal-title text-white mb-0">
+          <i class="bi bi-file-earmark-spreadsheet-fill text-success me-1"></i> คู่มือโครงสร้างตาราง Google Sheets
+        </div>
+        <button type="button" class="credit-modal-close text-white" id="btnCloseGSheetHelpModal" aria-label="ปิด">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <div class="arduino-modal-body text-start">
+        <div class="arduino-status-card mb-3">
+          <strong class="text-primary"><i class="bi bi-lightbulb-fill text-warning me-1"></i> วิธีเชื่อมต่อ Google
+            Sheets เข้ากับ Dashboard</strong>
+          <ol class="mb-0 mt-2 ps-3 text-start small" style="line-height: 1.6;">
+            <li>เปิด Google Sheet ของคุณขึ้นมา</li>
+            <li>ตั้งค่าสิทธิ์แชร์ให้ <strong>"ทุกคนที่มีลิงก์สามารถดูได้" (Anyone with link can view)</strong></li>
+            <li>ก๊อปปี้ <strong>Google Sheet ID</strong> (เช่น
+              <code>1DBQA6dd7MUKioNQtQjjBqOmBZaozjODmImcDaK_hFrA</code>) หรือ URL ของตารางมาวางในช่อง Input</li>
+            <li>กดปุ่ม <strong>"ดึงข้อมูลทันที"</strong> หรือกดเปิด <strong>"เปิด Sync"</strong> อัตโนมัติ</li>
+          </ol>
+        </div>
+
+        <h6 class="fw-bold mb-2 text-white"><i class="bi bi-table text-success me-1"></i>
+          โครงสร้างคอลัมน์ที่ระบบรองรับอัตโนมัติ</h6>
+        <p class="small text-muted mb-2">ระบบจะดึงข้อมูลจาก <strong>แถวล่าสุด (Bottom Row)</strong> ของ Google Sheet
+          โดยรองรับทั้งแบบมี Header และไม่มี Header:</p>
+
+        <div class="table-responsive mb-3">
+          <table class="table table-sm table-bordered text-center small mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th>Col A (Timestamp)</th>
+                <th>Col B (Flow Rate)</th>
+                <th>Col C (Pressure)</th>
+                <th>Col D (TDS Level)</th>
+                <th>Col E (Pump Status)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="fw-bold text-success">
+                <td>0.75 Bar</td>
+                <td>145 L/min</td>
+                <td>380 ppm</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="alert alert-info py-2 px-3 small mb-0">
+          <i class="bi bi-info-circle-fill me-1"></i> <strong>เคล็ดลับ:</strong> หากมีคอลัมน์ Timestamp หรือ Device ID
+          อยู่ด้านหน้า ระบบจะวิเคราะห์หาชื่อคอลัมน์ (Headers) หรือดึงเฉพาะค่าตัวเลข Sensor มาให้อัตโนมัติ!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================= ARDUINO Q LAB CONFIG MODAL ========================= -->
+  <div class="credit-modal" id="arduinoQModal">
+    <div class="credit-modal-panel">
+      <div class="credit-modal-header arduino-modal-header d-flex justify-content-between align-items-center">
+        <div class="credit-modal-title text-white mb-0">
+          <i class="bi bi-cpu-fill"></i> Arduino Q / Arduino Lab Configuration
+        </div>
+        <button type="button" class="credit-modal-close text-white" id="btnCloseArduinoModal" aria-label="ปิด">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <div class="arduino-modal-body text-start">
+        <div class="arduino-status-card">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="status-dot" id="modalArduinoDot"></span>
+            <strong id="modalArduinoStatusText">Arduino Q Science Lab Node: Active</strong>
+          </div>
+          <div class="text-muted small">
+            เชื่อมต่อบอร์ด Arduino Q (IoT Science Kit / BME280 Weather Station) ผ่าน Arduino Cloud Web API หรือ Web
+            Serial Direct Link
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label-industrial" for="arduinoDeviceId">Arduino Q Device ID / Thing ID</label>
+          <input type="text" class="form-control form-control-industrial" id="arduinoDeviceId"
+            value="ARD-Q-LAB-ENV-902">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label-industrial" for="arduinoEndpoint">Arduino Cloud Webhook / Telemetry Endpoint</label>
+          <input type="url" class="form-control form-control-industrial" id="arduinoEndpoint"
+            placeholder="https://api.arduino.cc/v2/things/xxxxx/properties">
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label-industrial" for="arduinoSyncInterval">ความถี่ Sync (วินาที)</label>
+            <select class="form-select form-control-industrial" id="arduinoSyncInterval">
+              <option value="2">2 วินาที</option>
+              <option value="5" selected>5 วินาที</option>
+              <option value="10">10 วินาที</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label-industrial" for="arduinoSensorPreset">Sensor Module</label>
+            <select class="form-select form-control-industrial" id="arduinoSensorPreset">
+              <option value="bme280">BME280 + Rain Sensor</option>
+              <option value="dht22">DHT22 + Anemometer</option>
+              <option value="all" selected>Arduino Q Science Lab All-in-One</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button class="btn btn-industrial btn-update w-100" id="btnSaveArduinoConfig">
+            <i class="bi bi-check-circle-fill"></i> บันทึกการตั้งค่า
+          </button>
+          <button class="btn btn-industrial btn-start w-100" id="btnTestArduinoSync">
+            <i class="bi bi-arrow-repeat"></i> ทดสอบ Sync ข้อมูล
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================= SCRIPTS ========================= -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+  <script src="lang.js"></script>
+  <script src="credits.js"></script>
+  <script src="theme.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>

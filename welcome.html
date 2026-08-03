@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Water System</title>
+
+  <!-- ตั้งค่าธีม Light/Dark ก่อนโหลด CSS เพื่อป้องกันจอกระพริบ -->
+  <script>
+    (function () { try { var t = localStorage.getItem('wpm_theme'); document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); } catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); } })();
+  </script>
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="welcome.css">
+  <link rel="stylesheet" href="credit-modal.css">
+</head>
+
+<body>
+
+  <!-- Background: schematic pipeline grid + animated flow lines -->
+  <div class="grid-backdrop"></div>
+  <div class="scanline"></div>
+
+  <div class="welcome-top-actions">
+    <button type="button" class="util-btn util-btn-credit" id="btnCredit" title="ทีมผู้จัดทำ">
+      <i class="bi bi-people-fill"></i>
+      <span data-i18n="nav_credit">Credit</span>
+    </button>
+  </div>
+
+  <main class="welcome-shell">
+
+    <!-- ===================== Brand mark ===================== -->
+    <div class="brand-mark">
+      <div class="brand-logo-lg">
+        <img src="logo.png" alt="Smart Water System Logo" class="app-logo-img-lg">
+      </div>
+    </div>
+
+    <p class="eyebrow" data-i18n="welcome_eyebrow">SCADA-Style Monitoring Platform</p>
+    <h1 class="hero-title" data-i18n="welcome_hero_title">
+      Smart Water System
+    </h1>
+    <p class="hero-subtitle" data-i18n="welcome_hero_sub">
+      ตรวจสอบ Pressure, Flow Rate และ TDS Level ของระบบท่อน้ำแบบ Real-Time
+    </p>
+
+    <!-- ===================== Live-style status strip ===================== -->
+    <div class="preview-strip" aria-hidden="true">
+      <div class="preview-item">
+        <i class="bi bi-speedometer2"></i>
+        <div>
+          <span class="preview-label" data-i18n="sensor_pressure">ความดัน</span>
+          <span class="preview-value" id="pvPressure">0.11 <em>Bar</em></span>
+        </div>
+      </div>
+      <div class="preview-item">
+        <i class="bi bi-droplet-half"></i>
+        <div>
+          <span class="preview-label" data-i18n="sensor_flow">การไหลของน้ำ</span>
+          <span class="preview-value" id="pvFlow">0.0 <em>L/min</em></span>
+        </div>
+      </div>
+      <div class="preview-item">
+        <i class="bi bi-water"></i>
+        <div>
+          <span class="preview-label" data-i18n="sensor_tds">ค่า TDS</span>
+          <span class="preview-value" id="pvTds">309 <em>ppm</em></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== CTA ===================== -->
+    <a href="index.html" class="enter-btn">
+      <span data-i18n="welcome_enter_btn">Enter Dashboard</span>
+      <i class="bi bi-arrow-right"></i>
+    </a>
+
+    <div class="secondary-nav">
+      <a href="control.html" class="secondary-nav-link">
+        <i class="bi bi-sliders2"></i> <span data-i18n="welcome_valve_nav">Valve Control</span>
+      </a>
+      <a href="alerts.html" class="secondary-nav-link">
+        <i class="bi bi-bell-fill"></i> <span data-i18n="welcome_alerts_nav">Alerts Center</span>
+      </a>
+    </div>
+
+    <div class="system-line">
+      <span class="pulse-dot-lg"></span>
+      <span data-i18n="welcome_system_nominal">All systems nominal — 3 sensors connected</span>
+    </div>
+
+  </main>
+
+  <footer class="welcome-footer" data-i18n="welcome_footer">
+    Smart Water System · Real-time Sensor Dashboard
+  </footer>
+
+  <!-- ========================= CUSTOM FLOATING LANGUAGE SELECTOR (BOTTOM-LEFT) ========================= -->
+  <div class="lang-floating-picker" id="langFloatingPicker">
+    <button type="button" class="lang-picker-btn" id="btnLangDropdown" aria-expanded="false"
+      title="เลือกภาษา / Select Language">
+      <i class="bi bi-translate lang-floating-icon"></i>
+      <span class="lang-current-text" id="langCurrentText">🇹🇭 ภาษาไทย (TH)</span>
+      <i class="bi bi-chevron-down lang-arrow"></i>
+    </button>
+    <div class="lang-dropdown-menu" id="langDropdownMenu">
+      <button type="button" class="lang-dropdown-item active" data-lang="th">
+        <span class="lang-flag">🇹🇭</span>
+        <span class="lang-name">ภาษาไทย (TH)</span>
+        <i class="bi bi-check2 lang-check"></i>
+      </button>
+      <button type="button" class="lang-dropdown-item" data-lang="en">
+        <span class="lang-flag">🇬🇧</span>
+        <span class="lang-name">English (EN)</span>
+        <i class="bi bi-check2 lang-check"></i>
+    </div>
+  </div>
+
+  <!-- ========================= CUSTOM FLOATING DARK MODE BUTTON (BOTTOM-RIGHT) ========================= -->
+  <div class="theme-floating-picker">
+    <button type="button" class="theme-floating-btn" id="btnThemeToggle" title="สลับ Dark Mode / Light Mode">
+      <i class="bi bi-moon-stars-fill theme-floating-icon"></i>
+      <span class="theme-floating-text" data-i18n="nav_dark">Dark Mode</span>
+    </button>
+  </div>
+
+  <!-- ========================= CREDIT MODAL ========================= -->
+  <div class="credit-modal" id="creditModal">
+    <div class="credit-modal-panel">
+      <div class="credit-modal-header">
+        <div class="credit-modal-title"><i class="bi bi-people-fill"></i> ทีมผู้จัดทำ</div>
+        <button type="button" class="credit-modal-close" data-close-modal aria-label="ปิด">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <p class="credit-modal-subtitle">Smart Water System</p>
+      <ul class="credit-list" id="creditList"></ul>
+      <div class="credit-modal-footer">© 2026 Smart Water System</div>
+    </div>
+  </div>
+
+  <script src="lang.js"></script>
+  <script src="credits.js"></script>
+  <script src="theme.js"></script>
+  <script src="welcome.js"></script>
+</body>
+
+</html>

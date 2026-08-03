@@ -1,0 +1,460 @@
+/* ==========================================================================
+   control.css — Valve Control page
+   ใช้ tokens ร่วมกับ style.css (ต้องโหลด style.css ก่อนไฟล์นี้)
+   ========================================================================== */
+
+/* ---------- Valve Hero ---------- */
+.valve-hero {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow-panel);
+}
+
+.valve-hero-visual {
+  flex-shrink: 0;
+}
+
+.valve-ring {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.4rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--text-muted), #7a7593);
+  box-shadow: 0 0 0 8px rgba(124, 58, 237, 0.06);
+  transition: background 0.4s ease, box-shadow 0.4s ease;
+}
+
+.valve-ring.is-open {
+  background: linear-gradient(135deg, var(--accent-green), #15803d);
+  box-shadow: 0 0 0 8px rgba(22, 163, 74, 0.12), 0 0 30px rgba(22, 163, 74, 0.35);
+  animation: valve-pulse 2s ease-in-out infinite;
+}
+
+.valve-ring.is-closed {
+  background: linear-gradient(135deg, var(--accent-red), #b91c1c);
+  box-shadow: 0 0 0 8px rgba(220, 38, 38, 0.1);
+}
+
+@keyframes valve-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.04); }
+}
+
+.valve-hero-info {
+  min-width: 0;
+}
+
+.valve-hero-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  letter-spacing: 0.03em;
+}
+
+.valve-hero-state {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2rem;
+  color: var(--text-primary);
+  margin: 2px 0 6px;
+  letter-spacing: 0.02em;
+}
+
+.valve-hero-desc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+  max-width: 560px;
+}
+
+.valve-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.valve-hero-meta strong {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* ---------- Manual control buttons ---------- */
+.btn-valve-open {
+  background: linear-gradient(135deg, var(--accent-green), #15803d);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.25);
+  padding: 16px;
+  font-size: 1rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-valve-open:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.01);
+  box-shadow: 0 10px 24px rgba(22, 163, 74, 0.4);
+}
+
+.btn-valve-close {
+  background: linear-gradient(135deg, var(--accent-red), #b91c1c);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(220, 38, 38, 0.25);
+  padding: 16px;
+  font-size: 1rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-valve-close:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.01);
+  box-shadow: 0 10px 24px rgba(220, 38, 38, 0.4);
+}
+
+.valve-command-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.cmd-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.cmd-dot.sending {
+  background: var(--accent-amber);
+  box-shadow: 0 0 8px rgba(217, 119, 6, 0.6);
+  animation: pulse 1s infinite;
+}
+
+.cmd-dot.success {
+  background: var(--accent-green);
+  box-shadow: 0 0 8px rgba(22, 163, 74, 0.6);
+}
+
+.cmd-dot.error {
+  background: var(--accent-red);
+  box-shadow: 0 0 8px rgba(220, 38, 38, 0.6);
+}
+
+/* ---------- Connection tabs ---------- */
+.connection-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-soft);
+  padding-bottom: 0;
+}
+
+.connection-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 8px 4px 12px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+  margin-right: 18px;
+}
+
+.connection-tab i {
+  margin-right: 6px;
+}
+
+.connection-tab:hover {
+  color: var(--text-secondary);
+}
+
+.connection-tab.active {
+  color: var(--accent-purple);
+  border-bottom-color: var(--accent-purple);
+}
+
+.connection-panel-body {
+  padding-top: 4px;
+}
+
+.connection-hint {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+
+.small-note {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.small-note code {
+  background: rgba(124, 58, 237, 0.08);
+  color: var(--accent-purple-dark);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.72rem;
+}
+
+.connection-status-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-base);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 10px 16px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.connection-status-strip .status-dot {
+  background: var(--accent-green);
+}
+
+.connection-status-strip .status-dot.offline {
+  background: var(--text-muted);
+  box-shadow: none;
+}
+
+/* ---------- Confirm modal ---------- */
+.confirm-modal-panel {
+  max-width: 400px;
+}
+
+.confirm-modal-text {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 576px) {
+  .valve-hero {
+    flex-direction: column;
+    text-align: center;
+    gap: 16px;
+  }
+  .valve-hero-meta {
+    justify-content: center;
+  }
+}
+
+/* ==========================================================================
+   DARK MODE OVERRIDES FOR CONTROL PAGE
+   ========================================================================== */
+[data-theme="dark"] body {
+  background: var(--bg-base);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .valve-hero {
+  background: rgba(24, 21, 40, 0.85);
+  border-color: rgba(167, 139, 250, 0.25);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="dark"] .valve-hero-state {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .valve-hero-desc {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .valve-hero-meta {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .valve-hero-meta strong {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .connection-tab {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .connection-tab:hover {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .connection-tab.active {
+  color: var(--accent-purple-light);
+  border-bottom-color: var(--accent-purple-light);
+}
+
+[data-theme="dark"] .connection-status-strip {
+  background: rgba(24, 21, 40, 0.9);
+  border-color: rgba(167, 139, 250, 0.25);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .small-note {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .small-note code {
+  background: rgba(167, 139, 250, 0.15);
+  color: var(--accent-purple-light);
+}
+
+/* ---------- Command Log Table Dark Mode ---------- */
+[data-theme="dark"] #commandLogPanel {
+  background: rgba(24, 21, 40, 0.85);
+  border-color: rgba(167, 139, 250, 0.25);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="dark"] .alarm-table {
+  color: #C7C1E1 !important;
+  --bs-table-bg: transparent !important;
+  --bs-table-color: #C7C1E1 !important;
+}
+
+[data-theme="dark"] .alarm-table thead th {
+  color: #9F98BE !important;
+  border-bottom: 1px solid rgba(167, 139, 250, 0.28) !important;
+  background: transparent !important;
+}
+
+[data-theme="dark"] .alarm-table tbody td {
+  color: #F3F1FD !important;
+  border-bottom: 1px solid rgba(167, 139, 250, 0.16) !important;
+  background: transparent !important;
+}
+
+[data-theme="dark"] .alarm-table .badge-sensor {
+  color: var(--accent-purple-light) !important;
+}
+
+[data-theme="dark"] .alarm-log-empty td {
+  color: #8C82B5 !important;
+}
+
+/* ---------- Blynk Config Box & Hero Action Buttons ---------- */
+.blynk-config-box {
+  background: var(--bg-card, rgba(124, 58, 237, 0.04));
+  border: 1px solid var(--border-soft, rgba(124, 58, 237, 0.18));
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.blynk-config-title {
+  color: var(--accent-purple, #7C3AED);
+}
+
+.blynk-action-sub {
+  color: var(--text-muted, #64748B);
+}
+
+.blynk-hero-action-btn {
+  background: var(--bg-panel, #ffffff);
+  border: 2px solid var(--border-soft, rgba(124, 58, 237, 0.18));
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+  cursor: pointer;
+}
+
+.blynk-open-action {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.08), rgba(21, 128, 61, 0.03));
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+.blynk-open-action:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(34, 197, 94, 0.3);
+  border-color: #22C55E;
+}
+
+.blynk-close-action {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.08), rgba(185, 28, 28, 0.03));
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.blynk-close-action:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(239, 68, 68, 0.3);
+  border-color: #EF4444;
+}
+
+/* Dark Mode Overrides for Control Page */
+[data-theme="dark"] .blynk-config-box {
+  background: rgba(15, 13, 27, 0.85) !important;
+  border: 1px solid rgba(167, 139, 250, 0.3) !important;
+}
+
+[data-theme="dark"] .blynk-config-title {
+  color: #A78BFA !important;
+}
+
+[data-theme="dark"] .blynk-action-sub {
+  color: #C7C1E1 !important;
+}
+
+[data-theme="dark"] .blynk-hero-action-btn {
+  background: rgba(24, 21, 40, 0.94) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .blynk-open-action {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.18), rgba(21, 128, 61, 0.1)) !important;
+  border-color: rgba(74, 222, 128, 0.5) !important;
+}
+
+[data-theme="dark"] .blynk-close-action {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.18), rgba(185, 28, 28, 0.1)) !important;
+  border-color: rgba(248, 113, 113, 0.5) !important;
+}
+
+[data-theme="dark"] .control-panel {
+  background: #181528 !important;
+  border-color: rgba(167, 139, 250, 0.28) !important;
+  color: #F3F1FD !important;
+}
+
+[data-theme="dark"] .form-label-industrial {
+  color: #C7C1E1 !important;
+}
+
+[data-theme="dark"] .form-control-industrial,
+[data-theme="dark"] .form-select-industrial {
+  background: #0F0D1B !important;
+  border-color: rgba(167, 139, 250, 0.35) !important;
+  color: #FFFFFF !important;
+}
+
+[data-theme="dark"] .form-control-industrial::placeholder {
+  color: #8C82B5 !important;
+}
+
+[data-theme="dark"] select.form-control-industrial option {
+  background: #0F0D1B !important;
+  color: #FFFFFF !important;
+}
+
+[data-theme="dark"] .saved-devices-card {
+  background: rgba(167, 139, 250, 0.05) !important;
+  border-color: rgba(167, 139, 250, 0.25) !important;
+}
+
+.hover-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hover-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
